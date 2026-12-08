@@ -1,0 +1,1015 @@
+﻿<Window x:Class="LiquidNotch.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="LiquidNotch" Width="600" Height="310"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ResizeMode="NoResize" ShowInTaskbar="False" ShowActivated="False" Topmost="True"
+        UseLayoutRounding="True" FontFamily="Segoe UI Variable Text, Segoe UI">
+
+    <Window.Resources>
+        <!-- icons: simple shapes, no icon font needed -->
+        <GeometryGroup x:Key="IcoMusic" FillRule="Nonzero">
+            <EllipseGeometry Center="8,17" RadiusX="3.5" RadiusY="3"/>
+            <RectangleGeometry Rect="10.5,4,2,13"/>
+            <PathGeometry Figures="M12.5,4 L19,6.5 L19,9.5 L12.5,7.5 Z"/>
+        </GeometryGroup>
+        <StreamGeometry x:Key="IcoFolder">M3,6 L10,6 L12,8 L21,8 L21,19 L3,19 Z</StreamGeometry>
+        <StreamGeometry x:Key="IcoStats">M5,10 H8.5 V19 H5 Z M10.25,5 H13.75 V19 H10.25 Z M15.5,13 H19 V19 H15.5 Z</StreamGeometry>
+        <GeometryGroup x:Key="IcoServer" FillRule="EvenOdd">
+            <RectangleGeometry Rect="4,4,16,7" RadiusX="1.5" RadiusY="1.5"/>
+            <RectangleGeometry Rect="4,13,16,7" RadiusX="1.5" RadiusY="1.5"/>
+            <EllipseGeometry Center="7.5,7.5" RadiusX="1" RadiusY="1"/>
+            <EllipseGeometry Center="7.5,16.5" RadiusX="1" RadiusY="1"/>
+        </GeometryGroup>
+        <StreamGeometry x:Key="IcoList">M4,5 H7 V8 H4 Z M9,5.5 H20 V7.5 H9 Z M4,10.5 H7 V13.5 H4 Z M9,11 H20 V13 H9 Z M4,16 H7 V19 H4 Z M9,16.5 H20 V18.5 H9 Z</StreamGeometry>
+        <GeometryGroup x:Key="IcoCalendar" FillRule="EvenOdd">
+            <RectangleGeometry Rect="4,5,16,15" RadiusX="1.5" RadiusY="1.5"/>
+            <RectangleGeometry Rect="6,10,12,8"/>
+            <RectangleGeometry Rect="7.5,3,2,4"/>
+            <RectangleGeometry Rect="14.5,3,2,4"/>
+        </GeometryGroup>
+        <StreamGeometry x:Key="IcoAdd">M11,5 H13 V11 H19 V13 H13 V19 H11 V13 H5 V11 H11 Z</StreamGeometry>
+        <StreamGeometry x:Key="IcoClose">M6.4,5 L12,10.6 L17.6,5 L19,6.4 L13.4,12 L19,17.6 L17.6,19 L12,13.4 L6.4,19 L5,17.6 L10.6,12 L5,6.4 Z</StreamGeometry>
+        <StreamGeometry x:Key="IcoBolt">M13,3 L6,13.5 H11 L10,21 L18,10 H13 Z</StreamGeometry>
+        <GeometryGroup x:Key="IcoFolderOpen" FillRule="EvenOdd">
+            <PathGeometry Figures="M3,6 L10,6 L12,8 L21,8 L21,19 L3,19 Z"/>
+            <PathGeometry Figures="M5,10 H19 V17 H5 Z"/>
+        </GeometryGroup>
+        <StreamGeometry x:Key="IcoSort">M4,6 H20 V8 H4 Z M4,11 H15 V13 H4 Z M4,16 H10 V18 H4 Z</StreamGeometry>
+        <StreamGeometry x:Key="IcoVolume">M3,9 H7 L12,4.5 V19.5 L7,15 H3 Z M15,9.5 H16.5 V14.5 H15 Z M18,7.5 H19.5 V16.5 H18 Z</StreamGeometry>
+
+        <!-- navigation tab: icon only; the selected tab opens up to show its name -->
+        <Style x:Key="NavTab" TargetType="RadioButton">
+            <Setter Property="Foreground" Value="#99FFFFFF"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="bg" CornerRadius="13" Height="26" Padding="8,0" Margin="1,0" Background="Transparent">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Path Data="{TemplateBinding Tag}" Fill="{TemplateBinding Foreground}"
+                                      Stretch="Uniform" Width="13" Height="13"/>
+                                <Border x:Name="lblHost" MaxWidth="0" Opacity="0" ClipToBounds="True">
+                                    <TextBlock Text="{TemplateBinding Content}" FontSize="11" Margin="6,0,0,0"
+                                               Foreground="{TemplateBinding Foreground}" VerticalAlignment="Center"
+                                               TextWrapping="NoWrap"/>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bg" Property="Background" Value="#18FFFFFF"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="bg" Property="Background" Value="#33FFFFFF"/>
+                                <Setter Property="Foreground" Value="White"/>
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="lblHost" Storyboard.TargetProperty="MaxWidth"
+                                                             To="70" Duration="0:0:0.24">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <CubicEase EasingMode="EaseOut"/>
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                            <DoubleAnimation Storyboard.TargetName="lblHost" Storyboard.TargetProperty="Opacity"
+                                                             To="1" Duration="0:0:0.24"/>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="lblHost" Storyboard.TargetProperty="MaxWidth"
+                                                             To="0" Duration="0:0:0.2">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <CubicEase EasingMode="EaseOut"/>
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                            <DoubleAnimation Storyboard.TargetName="lblHost" Storyboard.TargetProperty="Opacity"
+                                                             To="0" Duration="0:0:0.15"/>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.ExitActions>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- a button that only shows its content, with a soft hover -->
+        <Style x:Key="PlainBtn" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bg" Background="{TemplateBinding Background}" CornerRadius="9">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
+                                              Margin="{TemplateBinding Padding}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bg" Property="Background" Value="#26FFFFFF"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="bg" Property="Background" Value="#40FFFFFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- plain text box (no border, no chrome) -->
+        <Style x:Key="InputBox" TargetType="TextBox">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="CaretBrush" Value="White"/>
+            <Setter Property="SelectionBrush" Value="#66FFFFFF"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center" Focusable="False"
+                                      HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden"/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="IconBtn" TargetType="Button">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="Width" Value="38"/>
+            <Setter Property="Height" Value="38"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bg" CornerRadius="19" Background="Transparent">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bg" Property="Background" Value="#26FFFFFF"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="bg" Property="Background" Value="#40FFFFFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="PillBtn" TargetType="Button">
+            <Setter Property="Foreground" Value="#E6FFFFFF"/>
+            <Setter Property="FontSize" Value="10.5"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bg" CornerRadius="10" Padding="10,3" Background="#1FFFFFFF">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bg" Property="Background" Value="#33FFFFFF"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="bg" Property="Background" Value="#4DFFFFFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="TabBtn" TargetType="RadioButton">
+            <Setter Property="Foreground" Value="#99FFFFFF"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="bg" CornerRadius="11" Padding="13,4" Background="Transparent">
+                            <ContentPresenter HorizontalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bg" Property="Background" Value="#18FFFFFF"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="bg" Property="Background" Value="#33FFFFFF"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="PillBar" TargetType="ProgressBar">
+            <Setter Property="Height" Value="4"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ProgressBar">
+                        <Grid>
+                            <Border x:Name="PART_Track" CornerRadius="2" Background="#2EFFFFFF"/>
+                            <Border x:Name="PART_Indicator" CornerRadius="2" HorizontalAlignment="Left"
+                                    Background="{TemplateBinding Foreground}"/>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <!-- Top margin (5) = floating gap from the screen edge -->
+        <Border x:Name="Notch" Width="190" Height="30"
+                HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,5,0,0"
+                CornerRadius="15" BorderThickness="1"
+                AllowDrop="True" DragEnter="Notch_DragOver" DragOver="Notch_DragOver" Drop="Notch_Drop"
+                MouseWheel="Notch_Wheel"
+                MouseEnter="Notch_MouseEnter" MouseLeave="Notch_MouseLeave"
+                MouseRightButtonUp="Notch_RightClick">
+
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                    <GradientStop x:Name="TintTop" Color="#EE121212" Offset="0"/>
+                    <GradientStop x:Name="TintBottom" Color="#EE080808" Offset="1"/>
+                </LinearGradientBrush>
+            </Border.Background>
+            <Border.BorderBrush>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                    <GradientStop Color="#40FFFFFF" Offset="0"/>
+                    <GradientStop Color="#12FFFFFF" Offset="1"/>
+                </LinearGradientBrush>
+            </Border.BorderBrush>
+
+            <Grid>
+                <!-- subtle gloss -->
+                <Border IsHitTestVisible="False"
+                        CornerRadius="{Binding CornerRadius, ElementName=Notch}">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Color="#1AFFFFFF" Offset="0"/>
+                            <GradientStop Color="#00FFFFFF" Offset="0.55"/>
+                        </LinearGradientBrush>
+                    </Border.Background>
+                </Border>
+
+                <!-- collapsed -->
+                <Grid x:Name="Compact" Height="30" VerticalAlignment="Top" Margin="14,0" ClipToBounds="True">
+                    <StackPanel x:Name="IdleView" Orientation="Horizontal"
+                                HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <Ellipse x:Name="IdleDot" Width="6" Height="6" Fill="#55FFFFFF"
+                                 Margin="0,0,8,0" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="IdleText" Foreground="#E6FFFFFF" FontSize="12"/>
+                    </StackPanel>
+
+                    <!-- idle eyes: shaded, glowing, with a highlight (the cut ellipse bends the bottom for the "smile") -->
+                    <StackPanel x:Name="EyesView" Orientation="Horizontal"
+                                HorizontalAlignment="Center" VerticalAlignment="Center"
+                                Visibility="Collapsed" Opacity="0">
+                        <StackPanel.RenderTransform>
+                            <TranslateTransform x:Name="EyeGaze"/>
+                        </StackPanel.RenderTransform>
+                        <StackPanel.Effect>
+                            <DropShadowEffect x:Name="EyeGlow" Color="White" BlurRadius="9"
+                                              ShadowDepth="0" Opacity="0.5"/>
+                        </StackPanel.Effect>
+
+                        <!-- left eye -->
+                        <Grid Width="10" Height="16" RenderTransformOrigin="0.5,0.5">
+                            <Grid.RenderTransform>
+                                <TransformGroup>
+                                    <ScaleTransform x:Name="EyeLScale"/>
+                                    <RotateTransform x:Name="EyeLRot"/>
+                                    <TranslateTransform x:Name="EyeLMove"/>
+                                </TransformGroup>
+                            </Grid.RenderTransform>
+                            <Path Width="10" Height="16">
+                                <Path.Fill>
+                                    <RadialGradientBrush GradientOrigin="0.35,0.28" Center="0.5,0.45"
+                                                         RadiusX="0.75" RadiusY="0.75">
+                                        <GradientStop Color="#FFFFFFFF" Offset="0"/>
+                                        <GradientStop Color="#FFEDEDED" Offset="0.5"/>
+                                        <GradientStop Color="#FFA6A6A6" Offset="1"/>
+                                    </RadialGradientBrush>
+                                </Path.Fill>
+                                <Path.Data>
+                                    <CombinedGeometry GeometryCombineMode="Exclude">
+                                        <CombinedGeometry.Geometry1>
+                                            <RectangleGeometry Rect="0,0,10,16" RadiusX="5" RadiusY="5"/>
+                                        </CombinedGeometry.Geometry1>
+                                        <CombinedGeometry.Geometry2>
+                                            <EllipseGeometry x:Name="CutL" Center="5,25" RadiusX="9" RadiusY="9"/>
+                                        </CombinedGeometry.Geometry2>
+                                    </CombinedGeometry>
+                                </Path.Data>
+                            </Path>
+                            <Ellipse Width="3" Height="4.5" Fill="#EEFFFFFF"
+                                     HorizontalAlignment="Left" VerticalAlignment="Top" Margin="2.2,2.2,0,0"/>
+                        </Grid>
+
+                        <!-- right eye -->
+                        <Grid Width="10" Height="16" Margin="16,0,0,0" RenderTransformOrigin="0.5,0.5">
+                            <Grid.RenderTransform>
+                                <TransformGroup>
+                                    <ScaleTransform x:Name="EyeRScale"/>
+                                    <RotateTransform x:Name="EyeRRot"/>
+                                    <TranslateTransform x:Name="EyeRMove"/>
+                                </TransformGroup>
+                            </Grid.RenderTransform>
+                            <Path Width="10" Height="16">
+                                <Path.Fill>
+                                    <RadialGradientBrush GradientOrigin="0.35,0.28" Center="0.5,0.45"
+                                                         RadiusX="0.75" RadiusY="0.75">
+                                        <GradientStop Color="#FFFFFFFF" Offset="0"/>
+                                        <GradientStop Color="#FFEDEDED" Offset="0.5"/>
+                                        <GradientStop Color="#FFA6A6A6" Offset="1"/>
+                                    </RadialGradientBrush>
+                                </Path.Fill>
+                                <Path.Data>
+                                    <CombinedGeometry GeometryCombineMode="Exclude">
+                                        <CombinedGeometry.Geometry1>
+                                            <RectangleGeometry Rect="0,0,10,16" RadiusX="5" RadiusY="5"/>
+                                        </CombinedGeometry.Geometry1>
+                                        <CombinedGeometry.Geometry2>
+                                            <EllipseGeometry x:Name="CutR" Center="5,25" RadiusX="9" RadiusY="9"/>
+                                        </CombinedGeometry.Geometry2>
+                                    </CombinedGeometry>
+                                </Path.Data>
+                            </Path>
+                            <Ellipse Width="3" Height="4.5" Fill="#EEFFFFFF"
+                                     HorizontalAlignment="Left" VerticalAlignment="Top" Margin="2.2,2.2,0,0"/>
+                        </Grid>
+                    </StackPanel>
+
+                    <!-- idle flying bug: everything is built in code (BuildFly) -->
+                    <Canvas x:Name="FlyView" Width="150" Height="20" ClipToBounds="True"
+                            HorizontalAlignment="Center" VerticalAlignment="Center"
+                            Visibility="Collapsed" Opacity="0"/>
+
+                    <Grid x:Name="PlayView" Visibility="Collapsed">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Border x:Name="MiniArt" Width="20" Height="20" CornerRadius="6"
+                                Background="#22FFFFFF" VerticalAlignment="Center"/>
+                        <Canvas x:Name="MiniTitleHost" Grid.Column="1" Margin="6,0" Height="18"
+                                ClipToBounds="True" VerticalAlignment="Center"
+                                SizeChanged="MiniTitleHost_SizeChanged">
+                            <TextBlock x:Name="MiniTitle" Foreground="#E6FFFFFF" FontSize="12"
+                                       Canvas.Left="10" Canvas.Top="1" TextWrapping="NoWrap">
+                                <TextBlock.RenderTransform>
+                                    <TranslateTransform x:Name="MiniTitleMove"/>
+                                </TextBlock.RenderTransform>
+                            </TextBlock>
+                        </Canvas>
+                        <Canvas x:Name="Cava" Grid.Column="2" Width="38" Height="18" VerticalAlignment="Center"/>
+                    </Grid>
+                </Grid>
+
+                <!-- expanded -->
+                <Grid x:Name="Expanded" Opacity="0" Margin="24,0,24,12">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="38"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- header -->
+                    <Grid x:Name="Header">
+                        <Border Width="30" Height="3" CornerRadius="1.5" Background="#26FFFFFF"
+                                VerticalAlignment="Top" Margin="0,7,0,0"/>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom" Margin="0,0,0,8">
+                            <TextBlock x:Name="HdrTime" Foreground="White" FontSize="15" FontWeight="SemiBold"/>
+                            <TextBlock x:Name="HdrDate" Foreground="#99FFFFFF" FontSize="11"
+                                       VerticalAlignment="Bottom" Margin="10,0,0,1"/>
+                        </StackPanel>
+                        <StackPanel x:Name="HdrServer" Orientation="Horizontal"
+                                    HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,0,9">
+                            <Ellipse x:Name="HdrDot" Width="6" Height="6" Fill="#55FFFFFF"
+                                     Margin="0,0,6,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="homelab" Foreground="#99FFFFFF" FontSize="10.5"/>
+                        </StackPanel>
+                        <Border Height="1" VerticalAlignment="Bottom">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                    <GradientStop Color="#00FFFFFF" Offset="0"/>
+                                    <GradientStop Color="#2EFFFFFF" Offset="0.5"/>
+                                    <GradientStop Color="#00FFFFFF" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
+                        </Border>
+                    </Grid>
+
+                    <!-- pages -->
+                    <Grid Grid.Row="1" Margin="0,8,0,0">
+                        <!-- Media -->
+                        <Grid x:Name="MediaPage">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Border x:Name="Art" Width="96" Height="96" CornerRadius="16"
+                                    VerticalAlignment="Center" Margin="0,0,18,0" Background="#22FFFFFF"/>
+
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock x:Name="TitleText" Text="Nothing playing" Foreground="White"
+                                           FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock x:Name="ArtistText" Foreground="#B3FFFFFF" FontSize="12"
+                                           TextTrimming="CharacterEllipsis" Margin="0,1,0,0"/>
+
+                                <!-- progress bar: click or drag to jump -->
+                                <Grid Margin="0,6,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock x:Name="PosText" Text="0:00" Foreground="#99FFFFFF" FontSize="10"
+                                               VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                    <Grid x:Name="SeekHit" Grid.Column="1" Height="18" Background="Transparent"
+                                          MouseEnter="Seek_Enter" MouseLeave="Seek_Leave"
+                                          MouseLeftButtonDown="Seek_Down" MouseMove="Seek_Move"
+                                          MouseLeftButtonUp="Seek_Up">
+                                        <ProgressBar x:Name="MediaBar" Style="{StaticResource PillBar}"
+                                                     Maximum="100" Foreground="#F2FFFFFF"
+                                                     VerticalAlignment="Center" IsHitTestVisible="False"/>
+                                    </Grid>
+                                    <TextBlock x:Name="DurText" Grid.Column="2" Text="0:00" Foreground="#99FFFFFF"
+                                               FontSize="10" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                                </Grid>
+
+                                <!-- prev / play / next, with repeat to the right (play stays centered) -->
+                                <Grid Margin="0,2,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                        <Button Style="{StaticResource IconBtn}" Content="&#xE100;" Click="Prev_Click"/>
+                                        <Button x:Name="PlayBtn" Style="{StaticResource IconBtn}" Content="&#xE102;"
+                                                Click="Play_Click" Margin="6,0"/>
+                                        <Button Style="{StaticResource IconBtn}" Content="&#xE101;" Click="Next_Click"/>
+                                    </StackPanel>
+                                    <Button x:Name="RepeatBtn" Grid.Column="2" Style="{StaticResource IconBtn}"
+                                            Content="&#xE8EE;" Width="30" Height="30" FontSize="13" Opacity="0.45"
+                                            HorizontalAlignment="Left" Margin="10,0,0,0" Click="Repeat_Click"/>
+                                </Grid>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Shelf -->
+                        <Grid x:Name="ShelfPage" Visibility="Collapsed">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+
+                            <Grid Margin="0,0,0,6">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="Shelf" Foreground="White" FontSize="13" FontWeight="SemiBold"/>
+                                    <TextBlock x:Name="ShelfCount" Foreground="#99FFFFFF" FontSize="11"
+                                               Margin="10,0,0,0" VerticalAlignment="Center"/>
+                                </StackPanel>
+                                <Button x:Name="ShelfClear" Content="Clear" Style="{StaticResource PillBtn}"
+                                        HorizontalAlignment="Right" Click="ShelfClear_Click"/>
+                            </Grid>
+
+                            <Grid Grid.Row="1">
+                                <TextBlock x:Name="ShelfHint" Text="Drop files here to keep them handy"
+                                           Foreground="#66FFFFFF" FontSize="12"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+
+                                <ScrollViewer x:Name="ShelfScroll" VerticalScrollBarVisibility="Disabled"
+                                              HorizontalScrollBarVisibility="Hidden"
+                                              PreviewMouseWheel="ShelfScroll_Wheel">
+                                    <ItemsControl x:Name="ShelfList">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <StackPanel Orientation="Horizontal"/>
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid x:Name="tile" Width="74" Height="86" Margin="0,0,6,0"
+                                                      Background="Transparent" Cursor="Hand"
+                                                      RenderTransformOrigin="0.5,0.5"
+                                                      ToolTip="{Binding FullPath}"
+                                                      MouseLeftButtonDown="Tile_Down" MouseMove="Tile_Move"
+                                                      MouseLeftButtonUp="Tile_Up">
+                                                    <Grid.RenderTransform>
+                                                        <ScaleTransform x:Name="pop" ScaleX="1" ScaleY="1"/>
+                                                    </Grid.RenderTransform>
+
+                                                    <Border x:Name="bg" CornerRadius="12" Background="#14FFFFFF"/>
+                                                    <StackPanel VerticalAlignment="Center" Margin="4,0">
+                                                        <Image Source="{Binding Icon}" Width="32" Height="32"
+                                                               HorizontalAlignment="Center"
+                                                               RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                        <TextBlock Text="{Binding Name}" Foreground="#E6FFFFFF"
+                                                                   FontSize="10" TextAlignment="Center"
+                                                                   TextWrapping="Wrap" TextTrimming="CharacterEllipsis"
+                                                                   MaxHeight="28" Margin="0,5,0,0"/>
+                                                    </StackPanel>
+                                                    <Button x:Name="rm" Style="{StaticResource IconBtn}" Content="&#xE711;"
+                                                            Width="18" Height="18" FontSize="8" Opacity="0"
+                                                            HorizontalAlignment="Right" VerticalAlignment="Top"
+                                                            Margin="0,3,3,0" Tag="{Binding}" Click="ShelfRemove_Click"/>
+                                                </Grid>
+
+                                                <DataTemplate.Triggers>
+                                                    <Trigger SourceName="tile" Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="bg" Property="Background" Value="#26FFFFFF"/>
+                                                        <Setter TargetName="rm" Property="Opacity" Value="1"/>
+                                                    </Trigger>
+                                                    <EventTrigger RoutedEvent="FrameworkElement.Loaded">
+                                                        <BeginStoryboard>
+                                                            <Storyboard>
+                                                                <DoubleAnimation Storyboard.TargetName="tile"
+                                                                                 Storyboard.TargetProperty="Opacity"
+                                                                                 From="0" To="1" Duration="0:0:0.25"/>
+                                                                <DoubleAnimation Storyboard.TargetName="pop"
+                                                                                 Storyboard.TargetProperty="ScaleX"
+                                                                                 From="0.55" To="1" Duration="0:0:0.4">
+                                                                    <DoubleAnimation.EasingFunction>
+                                                                        <BackEase EasingMode="EaseOut" Amplitude="0.6"/>
+                                                                    </DoubleAnimation.EasingFunction>
+                                                                </DoubleAnimation>
+                                                                <DoubleAnimation Storyboard.TargetName="pop"
+                                                                                 Storyboard.TargetProperty="ScaleY"
+                                                                                 From="0.55" To="1" Duration="0:0:0.4">
+                                                                    <DoubleAnimation.EasingFunction>
+                                                                        <BackEase EasingMode="EaseOut" Amplitude="0.6"/>
+                                                                    </DoubleAnimation.EasingFunction>
+                                                                </DoubleAnimation>
+                                                            </Storyboard>
+                                                        </BeginStoryboard>
+                                                    </EventTrigger>
+                                                </DataTemplate.Triggers>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                            </Grid>
+                        </Grid>
+
+                        <!-- System -->
+                        <Grid x:Name="SystemPage" Visibility="Collapsed">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="24"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="CPU" Foreground="#99FFFFFF" FontSize="11"/>
+                                <TextBlock x:Name="CpuBig" Text="0%" Foreground="White" FontSize="30" FontWeight="SemiBold"/>
+                                <Polyline x:Name="CpuLine" Stroke="#F2FFFFFF" StrokeThickness="1.6"
+                                          StrokeLineJoin="Round" Height="34" HorizontalAlignment="Left" Margin="0,4,0,0"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                                <TextBlock Text="RAM" Foreground="#99FFFFFF" FontSize="11"/>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock x:Name="RamBig" Text="0%" Foreground="White" FontSize="30" FontWeight="SemiBold"/>
+                                    <TextBlock x:Name="RamSub" Foreground="#99FFFFFF" FontSize="11"
+                                               VerticalAlignment="Bottom" Margin="10,0,0,6"/>
+                                </StackPanel>
+                                <Polyline x:Name="RamLine" Stroke="#F2FFFFFF" StrokeThickness="1.6"
+                                          StrokeLineJoin="Round" Height="34" HorizontalAlignment="Left" Margin="0,4,0,0"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Server -->
+                        <Grid x:Name="ServerPage" Visibility="Collapsed">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+
+                            <Grid Margin="0,0,0,6">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Ellipse x:Name="SrvDot" Width="8" Height="8" Fill="#55FFFFFF" Margin="0,0,8,0"/>
+                                    <TextBlock Text="homelab" Foreground="White" FontSize="13" FontWeight="SemiBold"/>
+                                    <TextBlock x:Name="ServerSummary" Foreground="#99FFFFFF" FontSize="11"
+                                               Margin="10,0,0,0" VerticalAlignment="Center"
+                                               TextTrimming="CharacterEllipsis" MaxWidth="190"/>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                    <Button Tag="reboot" Content="Reboot" Style="{StaticResource PillBtn}" Click="Power_Click"/>
+                                    <Button Tag="poweroff" Content="Shutdown" Style="{StaticResource PillBtn}"
+                                            Margin="6,0,0,0" Click="Power_Click"/>
+                                </StackPanel>
+                            </Grid>
+
+                            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Hidden"
+                                          HorizontalScrollBarVisibility="Disabled">
+                                <ItemsControl x:Name="ContainerList">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid Height="26">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="16"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="32"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Ellipse Width="7" Height="7" Fill="{Binding Dot}" HorizontalAlignment="Left"/>
+                                                <TextBlock Grid.Column="1" Text="{Binding Name}" Foreground="White"
+                                                           FontSize="12" VerticalAlignment="Center"
+                                                           TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Grid.Column="2" Text="{Binding Status}" Foreground="#80FFFFFF"
+                                                           FontSize="10.5" VerticalAlignment="Center" Margin="8,0"/>
+                                                <Button Grid.Column="3" Style="{StaticResource IconBtn}" Content="&#xE72C;"
+                                                        Tag="{Binding Name}" Width="26" Height="26" FontSize="11"
+                                                        ToolTip="Restart" Click="Restart_Click"/>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </Grid>
+
+                        <!-- Lists -->
+                        <Grid x:Name="ListsPage" Visibility="Collapsed">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+
+                            <!-- header: list switcher, counts and actions -->
+                            <Grid x:Name="ListHeader" Height="26" Margin="0,0,0,4">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Button Style="{StaticResource IconBtn}" Content="&#xE76B;"
+                                            Width="22" Height="22" FontSize="10" Click="ListPrev_Click"/>
+                                    <TextBlock x:Name="ListName" Foreground="White" FontSize="13" FontWeight="SemiBold"
+                                               Cursor="Hand" VerticalAlignment="Center" Margin="4,0"
+                                               ToolTip="Next list" MouseLeftButtonUp="ListName_Click"/>
+                                    <Button Style="{StaticResource IconBtn}" Content="&#xE76C;"
+                                            Width="22" Height="22" FontSize="10" Click="ListNext_Click"/>
+                                    <TextBlock x:Name="ListStats" Foreground="#99FFFFFF" FontSize="10.5"
+                                               VerticalAlignment="Center" Margin="8,0,0,0"/>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                    <Button Style="{StaticResource PlainBtn}" Height="22" Padding="8,0"
+                                            ToolTip="Sort: stalest, newest, name, added" Click="ListSort_Click">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Path Data="{StaticResource IcoSort}" Fill="#CCFFFFFF" Stretch="Uniform" Width="11" Height="11"/>
+                                            <TextBlock x:Name="ListSortText" Foreground="#CCFFFFFF" FontSize="10.5"
+                                                       Margin="5,0,0,0" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Style="{StaticResource PlainBtn}" Width="24" Height="22" Margin="2,0,0,0"
+                                            ToolTip="Add an item" Click="ListAdd_Click">
+                                        <Path Data="{StaticResource IcoAdd}" Fill="White" Stretch="Uniform" Width="12" Height="12"/>
+                                    </Button>
+                                </StackPanel>
+                            </Grid>
+
+                            <!-- add bar: replaces the header while you type -->
+                            <Border x:Name="ListInputBar" Visibility="Collapsed" Height="26" Margin="0,0,0,4"
+                                    VerticalAlignment="Top" CornerRadius="13" Background="#26FFFFFF"
+                                    BorderBrush="#40FFFFFF" BorderThickness="1">
+                                <Grid Margin="12,0">
+                                    <TextBlock x:Name="ListInputHint" IsHitTestVisible="False" VerticalAlignment="Center"
+                                               FontSize="12" Foreground="#66FFFFFF"/>
+                                    <TextBox x:Name="ListInput" Style="{StaticResource InputBox}" VerticalAlignment="Center"
+                                             MaxLength="120" TextChanged="ListInput_TextChanged"
+                                             PreviewKeyDown="ListInput_KeyDown" LostKeyboardFocus="ListInput_LostFocus"/>
+                                </Grid>
+                            </Border>
+
+                            <ScrollViewer x:Name="ListScroll" Grid.Row="1" VerticalScrollBarVisibility="Hidden"
+                                          HorizontalScrollBarVisibility="Disabled">
+                                <ItemsControl x:Name="ListItems">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid x:Name="row" Height="27" Background="Transparent">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="26"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+
+                                                <!-- done / not done -->
+                                                <Button Style="{StaticResource PlainBtn}" Width="22" Height="22"
+                                                        HorizontalAlignment="Left" Tag="{Binding Id}"
+                                                        ToolTip="Done / not done" Click="ListToggle_Click">
+                                                    <Grid Width="14" Height="14">
+                                                        <Ellipse x:Name="ring" Stroke="#99FFFFFF" StrokeThickness="1.3"/>
+                                                        <Ellipse x:Name="fill" Fill="White" Margin="1.5" Visibility="Collapsed"/>
+                                                    </Grid>
+                                                </Button>
+
+                                                <TextBlock x:Name="txt" Grid.Column="1" Text="{Binding Text}" Foreground="White"
+                                                           FontSize="12.5" VerticalAlignment="Center" Cursor="Hand"
+                                                           TextTrimming="CharacterEllipsis" Tag="{Binding Id}"
+                                                           MouseLeftButtonUp="ListText_Click" ToolTip="{Binding Path}"/>
+
+                                                <!-- age badge: grey = fresh, outlined = stale, solid white = dormant -->
+                                                <Border x:Name="age" Grid.Column="2" CornerRadius="9" Padding="7,1" Margin="6,0,0,0"
+                                                        VerticalAlignment="Center" BorderThickness="1"
+                                                        BorderBrush="Transparent" Background="Transparent">
+                                                    <TextBlock x:Name="ageText" Text="{Binding AgeText}" FontSize="10"
+                                                               Foreground="#80FFFFFF"/>
+                                                </Border>
+
+                                                <StackPanel x:Name="acts" Grid.Column="3" Orientation="Horizontal"
+                                                            Opacity="0" Margin="4,0,0,0" VerticalAlignment="Center">
+                                                    <Button Style="{StaticResource PlainBtn}" Width="22" Height="22" Tag="{Binding Id}"
+                                                            ToolTip="I worked on this today" Click="ListTouch_Click">
+                                                        <Path Data="{StaticResource IcoBolt}" Fill="#E6FFFFFF" Stretch="Uniform" Width="11" Height="11"/>
+                                                    </Button>
+                                                    <Button x:Name="openBtn" Style="{StaticResource PlainBtn}" Width="22" Height="22"
+                                                            Tag="{Binding Id}" ToolTip="Open the folder" Click="ListOpen_Click">
+                                                        <Path Data="{StaticResource IcoFolderOpen}" Fill="#E6FFFFFF" Stretch="Uniform" Width="12" Height="12"/>
+                                                    </Button>
+                                                    <Button Style="{StaticResource PlainBtn}" Width="22" Height="22" Tag="{Binding Id}"
+                                                            ToolTip="Remove" Click="ListDelete_Click">
+                                                        <Path Data="{StaticResource IcoClose}" Fill="#E6FFFFFF" Stretch="Uniform" Width="10" Height="10"/>
+                                                    </Button>
+                                                </StackPanel>
+                                            </Grid>
+
+                                            <DataTemplate.Triggers>
+                                                <Trigger SourceName="row" Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="acts" Property="Opacity" Value="1"/>
+                                                </Trigger>
+                                                <DataTrigger Binding="{Binding HasPath}" Value="False">
+                                                    <Setter TargetName="openBtn" Property="Visibility" Value="Collapsed"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Level}" Value="1">
+                                                    <Setter TargetName="ageText" Property="Foreground" Value="#B3FFFFFF"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Level}" Value="2">
+                                                    <Setter TargetName="age" Property="BorderBrush" Value="#99FFFFFF"/>
+                                                    <Setter TargetName="ageText" Property="Foreground" Value="White"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Level}" Value="3">
+                                                    <Setter TargetName="age" Property="Background" Value="White"/>
+                                                    <Setter TargetName="ageText" Property="Foreground" Value="Black"/>
+                                                    <Setter TargetName="ageText" Property="FontWeight" Value="SemiBold"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Done}" Value="True">
+                                                    <Setter TargetName="txt" Property="Foreground" Value="#66FFFFFF"/>
+                                                    <Setter TargetName="txt" Property="TextDecorations" Value="Strikethrough"/>
+                                                    <Setter TargetName="fill" Property="Visibility" Value="Visible"/>
+                                                    <Setter TargetName="ring" Property="Stroke" Value="#66FFFFFF"/>
+                                                </DataTrigger>
+                                            </DataTemplate.Triggers>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+
+                            <TextBlock x:Name="ListEmpty" Grid.Row="1" Text="Nothing here yet. Press + to add something."
+                                       Foreground="#66FFFFFF" FontSize="12" HorizontalAlignment="Center"
+                                       VerticalAlignment="Center" Visibility="Collapsed"/>
+                        </Grid>
+
+                        <!-- Calendar -->
+                        <Grid x:Name="CalendarPage" Visibility="Collapsed">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="170"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock x:Name="CalDay" Foreground="White" FontSize="38" FontWeight="SemiBold"/>
+                                <TextBlock x:Name="CalWeekday" Foreground="#E6FFFFFF" FontSize="13"/>
+                                <TextBlock x:Name="CalMonth" Foreground="#99FFFFFF" FontSize="11" Margin="0,1,0,8"/>
+                                <StackPanel x:Name="CalEvents"/>
+                            </StackPanel>
+
+                            <Grid Grid.Column="1" Width="270" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <Grid Margin="0,0,0,4">
+                                    <TextBlock x:Name="CalTitle" Foreground="White" FontSize="12" FontWeight="SemiBold"
+                                               HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                        <Button Style="{StaticResource IconBtn}" Content="&#xE76B;"
+                                                Width="24" Height="24" FontSize="10" Click="CalPrev_Click"/>
+                                        <Button Content="Today" Style="{StaticResource PillBtn}"
+                                                Margin="2,0" Click="CalToday_Click"/>
+                                        <Button Style="{StaticResource IconBtn}" Content="&#xE76C;"
+                                                Width="24" Height="24" FontSize="10" Click="CalNext_Click"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <UniformGrid x:Name="CalGrid" Grid.Row="1" Rows="7" Columns="7" Height="119"/>
+                            </Grid>
+                        </Grid>
+                    </Grid>
+
+                    <!-- tab bar: icons only, the selected tab opens up to show its name -->
+                    <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,8,0,0">
+                        <RadioButton x:Name="TabMedia" Content="Media" ToolTip="Media" Tag="{StaticResource IcoMusic}"
+                                     GroupName="tabs" IsChecked="True" Style="{StaticResource NavTab}" Checked="Tab_Checked"/>
+                        <RadioButton x:Name="TabLists" Content="Lists" ToolTip="Lists" Tag="{StaticResource IcoList}"
+                                     GroupName="tabs" Style="{StaticResource NavTab}" Checked="Tab_Checked"/>
+                        <RadioButton x:Name="TabShelf" Content="Shelf" ToolTip="Shelf" Tag="{StaticResource IcoFolder}"
+                                     GroupName="tabs" Style="{StaticResource NavTab}" Checked="Tab_Checked"/>
+                        <RadioButton x:Name="TabSystem" Content="System" ToolTip="System" Tag="{StaticResource IcoStats}"
+                                     GroupName="tabs" Style="{StaticResource NavTab}" Checked="Tab_Checked"/>
+                        <RadioButton x:Name="TabServer" Content="Server" ToolTip="Server" Tag="{StaticResource IcoServer}"
+                                     GroupName="tabs" Style="{StaticResource NavTab}" Checked="Tab_Checked"/>
+                        <RadioButton x:Name="TabCalendar" Content="Calendar" ToolTip="Calendar" Tag="{StaticResource IcoCalendar}"
+                                     GroupName="tabs" Style="{StaticResource NavTab}" Checked="Tab_Checked"/>
+                    </StackPanel>
+                </Grid>
+
+                <!-- idle peek: a picture slides in from the bottom-left corner (clipped to the notch shape) -->
+                <Grid x:Name="PeekHost" IsHitTestVisible="False">
+                    <Image x:Name="PeekImg" Width="44" Height="44" Stretch="Uniform"
+                           HorizontalAlignment="Left" VerticalAlignment="Top" Margin="3,-2,0,0"
+                           Visibility="Collapsed"
+                           RenderOptions.BitmapScalingMode="HighQuality">
+                        <Image.RenderTransform>
+                            <TranslateTransform x:Name="PeekMove" X="-40" Y="46"/>
+                        </Image.RenderTransform>
+                    </Image>
+                </Grid>
+
+                <!-- eye effects (slash / glint / burst). One anchor at the middle of the notch;
+                     everything is positioned relative to it and clipped to the notch shape -->
+                <Grid x:Name="FxHost" IsHitTestVisible="False">
+                    <Canvas x:Name="FxAnchor" Width="0" Height="0"
+                            HorizontalAlignment="Center" VerticalAlignment="Center">
+
+                        <!-- burst rings -->
+                        <Ellipse x:Name="BurstRing" Canvas.Left="-11" Canvas.Top="-11" Width="22" Height="22"
+                                 Stroke="White" StrokeThickness="0.9" Opacity="0" RenderTransformOrigin="0.5,0.5">
+                            <Ellipse.RenderTransform>
+                                <ScaleTransform x:Name="BurstScale" ScaleX="0.35" ScaleY="0.35"/>
+                            </Ellipse.RenderTransform>
+                        </Ellipse>
+                        <Ellipse x:Name="BurstRing2" Canvas.Left="-11" Canvas.Top="-11" Width="22" Height="22"
+                                 Stroke="White" StrokeThickness="0.7" Opacity="0" RenderTransformOrigin="0.5,0.5">
+                            <Ellipse.RenderTransform>
+                                <ScaleTransform x:Name="BurstScale2" ScaleX="0.35" ScaleY="0.35"/>
+                            </Ellipse.RenderTransform>
+                        </Ellipse>
+
+                        <!-- slash: ONE horizontal line through the eyes, shooting out to both edges of the notch -->
+                        <Canvas x:Name="SlashLine" Width="0" Height="0" Opacity="0">
+                            <Canvas.RenderTransform>
+                                <ScaleTransform x:Name="SlashLineScale" ScaleX="0" ScaleY="1"/>
+                            </Canvas.RenderTransform>
+                            <!-- soft glow around the line -->
+                            <Rectangle Canvas.Left="-320" Canvas.Top="-6" Width="640" Height="12">
+                                <Rectangle.Fill>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                        <GradientStop Color="#00FFFFFF" Offset="0"/>
+                                        <GradientStop Color="#70FFFFFF" Offset="0.5"/>
+                                        <GradientStop Color="#00FFFFFF" Offset="1"/>
+                                    </LinearGradientBrush>
+                                </Rectangle.Fill>
+                            </Rectangle>
+                            <!-- bright core -->
+                            <Rectangle x:Name="SlashCore" Canvas.Left="-320" Canvas.Top="-0.8"
+                                       Width="640" Height="1.6" Fill="White">
+                                <Rectangle.Effect>
+                                    <DropShadowEffect Color="White" BlurRadius="5" ShadowDepth="0" Opacity="0.95"/>
+                                </Rectangle.Effect>
+                            </Rectangle>
+                        </Canvas>
+
+                        <!-- flash where the line starts -->
+                        <Ellipse x:Name="SlashFlash" Canvas.Left="-18" Canvas.Top="-9" Width="36" Height="18"
+                                 Opacity="0" RenderTransformOrigin="0.5,0.5">
+                            <Ellipse.Fill>
+                                <RadialGradientBrush>
+                                    <GradientStop Color="#FFFFFFFF" Offset="0"/>
+                                    <GradientStop Color="#55FFFFFF" Offset="0.45"/>
+                                    <GradientStop Color="#00FFFFFF" Offset="1"/>
+                                </RadialGradientBrush>
+                            </Ellipse.Fill>
+                            <Ellipse.RenderTransform>
+                                <ScaleTransform x:Name="SlashFlashScale" ScaleX="0.2" ScaleY="0.2"/>
+                            </Ellipse.RenderTransform>
+                        </Ellipse>
+
+                        <!-- two bright streaks racing outward along the line -->
+                        <Rectangle x:Name="SlashDashR" Canvas.Left="0" Canvas.Top="-0.9" Width="46" Height="1.8" Opacity="0">
+                            <Rectangle.Fill>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                    <GradientStop Color="#00FFFFFF" Offset="0"/>
+                                    <GradientStop Color="#FFFFFFFF" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Rectangle.Fill>
+                            <Rectangle.RenderTransform>
+                                <TranslateTransform x:Name="SlashDashRMove"/>
+                            </Rectangle.RenderTransform>
+                        </Rectangle>
+                        <Rectangle x:Name="SlashDashL" Canvas.Left="-46" Canvas.Top="-0.9" Width="46" Height="1.8" Opacity="0">
+                            <Rectangle.Fill>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                    <GradientStop Color="#FFFFFFFF" Offset="0"/>
+                                    <GradientStop Color="#00FFFFFF" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Rectangle.Fill>
+                            <Rectangle.RenderTransform>
+                                <TranslateTransform x:Name="SlashDashLMove"/>
+                            </Rectangle.RenderTransform>
+                        </Rectangle>
+
+                        <!-- glint: a four-point sparkle -->
+                        <Path x:Name="GlintStar" Fill="White" Opacity="0"
+                              Data="M 0,-7 L 1.5,-1.5 L 7,0 L 1.5,1.5 L 0,7 L -1.5,1.5 L -7,0 L -1.5,-1.5 Z">
+                            <Path.RenderTransform>
+                                <TransformGroup>
+                                    <ScaleTransform x:Name="GlintScale" ScaleX="0" ScaleY="0"/>
+                                    <RotateTransform x:Name="GlintRot"/>
+                                    <TranslateTransform x:Name="GlintMove"/>
+                                </TransformGroup>
+                            </Path.RenderTransform>
+                            <Path.Effect>
+                                <DropShadowEffect Color="White" BlurRadius="5" ShadowDepth="0" Opacity="0.8"/>
+                            </Path.Effect>
+                        </Path>
+                    </Canvas>
+                </Grid>
+
+                <!-- volume HUD: shown for a moment while you scroll the mouse wheel -->
+                <Border x:Name="VolumeHud" IsHitTestVisible="False" Opacity="0" Visibility="Collapsed"
+                        Width="170" Height="22" CornerRadius="11" VerticalAlignment="Top" HorizontalAlignment="Center"
+                        Margin="0,3,0,0" Background="#F5101010" BorderBrush="#2EFFFFFF" BorderThickness="1">
+                    <Grid Margin="10,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Path Data="{StaticResource IcoVolume}" Fill="White" Stretch="Uniform" Width="12" Height="12"/>
+                        <ProgressBar x:Name="VolumeBar" Grid.Column="1" Style="{StaticResource PillBar}" Maximum="100"
+                                     Foreground="White" Margin="8,0" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="VolumeText" Grid.Column="2" Foreground="White" FontSize="10.5"
+                                   MinWidth="30" TextAlignment="Right" VerticalAlignment="Center"/>
+                    </Grid>
+                </Border>
+
+                <!-- glow ring: rotating light around the notch while dragging files over it -->
+                <Border x:Name="GlowRing" IsHitTestVisible="False" Opacity="0" Visibility="Collapsed"
+                        CornerRadius="{Binding CornerRadius, ElementName=Notch}"
+                        BorderThickness="1.5" Margin="-1">
+                    <Border.BorderBrush>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <LinearGradientBrush.RelativeTransform>
+                                <RotateTransform x:Name="GlowRot" CenterX="0.5" CenterY="0.5"/>
+                            </LinearGradientBrush.RelativeTransform>
+                            <GradientStop Color="#00FFFFFF" Offset="0"/>
+                            <GradientStop Color="#FFFFFFFF" Offset="0.25"/>
+                            <GradientStop Color="#33FFFFFF" Offset="0.5"/>
+                            <GradientStop Color="#FFFFFFFF" Offset="0.75"/>
+                            <GradientStop Color="#00FFFFFF" Offset="1"/>
+                        </LinearGradientBrush>
+                    </Border.BorderBrush>
+                    <Border.Effect>
+                        <DropShadowEffect x:Name="GlowFx" Color="White" BlurRadius="16"
+                                          ShadowDepth="0" Opacity="0.55"/>
+                    </Border.Effect>
+                </Border>
+
+                <!-- ripple from the point where a file was dropped -->
+                <Grid x:Name="RippleHost" IsHitTestVisible="False">
+                    <Ellipse x:Name="Ripple" Width="300" Height="300" Opacity="0"
+                             HorizontalAlignment="Left" VerticalAlignment="Top"
+                             RenderTransformOrigin="0.5,0.5">
+                        <Ellipse.Fill>
+                            <RadialGradientBrush>
+                                <GradientStop Color="#66FFFFFF" Offset="0"/>
+                                <GradientStop Color="#22FFFFFF" Offset="0.5"/>
+                                <GradientStop Color="#00FFFFFF" Offset="1"/>
+                            </RadialGradientBrush>
+                        </Ellipse.Fill>
+                        <Ellipse.RenderTransform>
+                            <ScaleTransform x:Name="RippleScale" ScaleX="0.1" ScaleY="0.1"/>
+                        </Ellipse.RenderTransform>
+                    </Ellipse>
+                </Grid>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>
