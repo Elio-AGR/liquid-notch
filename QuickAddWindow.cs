@@ -1,3 +1,4 @@
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -5,6 +6,7 @@ using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Threading;
+using Microsoft.Win32;
 using LiquidNotch.Services;
 
 namespace LiquidNotch;
@@ -18,21 +20,24 @@ public sealed class QuickAddWindow : Window
 
     readonly TextBox _box;
     readonly TextBlock _hint, _target;
+    readonly Button _browse;
     readonly Func<string> _listName, _nextList;
+    readonly Func<string?> _projectRoot;
     readonly Action<string> _submit;
     KeyCapture? _cap;
     DispatcherTimer? _idle;
     DispatcherTimer? _focusCheck;
-    bool _done;
+    bool _done, _picking;
     int _checks;
 
     static SolidColorBrush Brush(byte a, byte r, byte g, byte b) => new(Color.FromArgb(a, r, g, b));
 
     public QuickAddWindow(double topGap, double offsetX, Func<string> listName, Func<string> nextList,
-        Action<string> submit)
+        Func<string?> projectRoot, Action<string> submit)
     {
         _listName = listName;
         _nextList = nextList;
+        _projectRoot = projectRoot;
         _submit = submit;
 
         WindowStyle = WindowStyle.None;
@@ -63,8 +68,23 @@ public sealed class QuickAddWindow : Window
         _target = new TextBlock
         {
             Foreground = Brush(0x90, 255, 255, 255), FontSize = 11,
-            VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0, 0, 0)
+            VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 0, 0)
         };
+        _browse = new Button
+        {
+            Content = "📁",
+            ToolTip = "Browse project folder",
+            Background = Brushes.Transparent,
+            BorderThickness = new Thickness(0),
+            Foreground = Brush(0xCC, 255, 255, 255),
+            FontSize = 12,
+            Padding = new Thickness(6, 2, 6, 2),
+            Margin = new Thickness(6, 0, 0, 0),
+            VerticalAlignment = VerticalAlignment.Center,
+            Cursor = Cursors.Hand,
+            Focusable = false
+        };
+        _browse.Click += (_, _) => BrowseFolder();
 
         var input = new Grid();
         input.Children.Add(_hint);
@@ -73,8 +93,11 @@ public sealed class QuickAddWindow : Window
         var grid = new Grid { Margin = new Thickness(18, 0, 16, 0) };
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         grid.Children.Add(input);
-        Grid.SetColumn(_target, 1);
+        Grid.SetColumn(_browse, 1);
+        grid.Children.Add(_browse);
+        Grid.SetColumn(_target, 2);
         grid.Children.Add(_target);
 
         Content = new Border
@@ -91,7 +114,7 @@ public sealed class QuickAddWindow : Window
             _hint.Visibility = _box.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
         PreviewKeyDown += OnKey;
         MouseLeftButtonDown += (_, _) => { _box.Focus(); Keyboard.Focus(_box); };
-        Deactivated += (_, _) => { if (_cap is null) Finish(false); };
+        Deactivated += (_, _) => { if (_cap is null && !_picking) Finish(false); };
         Closed += (_, _) => StopCapture();
         Loaded += OnLoaded;
     }
@@ -99,8 +122,36 @@ public sealed class QuickAddWindow : Window
     void RefreshLabels()
     {
         string name = _listName();
-        _hint.Text = $"Add to {name}…";
+        bool isProject = _projectRoot() is not null || name.Equals("Projects", StringComparison.OrdinalIgnoreCase);
+        _hint.Text = isProject ? $"Add to {name} or paste path…" : $"Add to {name}…";
         _target.Text = $"{name}  ·  Tab";
+        _browse.Visibility = isProject ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    void BrowseFolder()
+    {
+        if (_done || _picking) return;
+        _picking = true;
+        StopCapture();
+        try
+        {
+            var dlg = new OpenFolderDialog { Title = "Select project folder" };
+            var root = _projectRoot();
+            if (!string.IsNullOrWhiteSpace(root) && Directory.Exists(root))
+                dlg.InitialDirectory = root;
+
+            if (dlg.ShowDialog(this) == true && !string.IsNullOrWhiteSpace(dlg.FolderName))
+            {
+                _box.Text = dlg.FolderName;
+                _picking = false;
+                Finish(true);
+                return;
+            }
+        }
+        catch { }
+
+        _picking = false;
+        if (!_done) TakeFocus();
     }
 
     // Normal typing path when the TextBox has keyboard focus

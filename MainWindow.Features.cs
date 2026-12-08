@@ -270,6 +270,11 @@ public partial class MainWindow
             S.Layout.TopGap, S.Layout.HorizontalOffset,
             () => _lists.Current?.Name ?? "list",
             () => { _lists.Move(1); RefreshListsView(); return _lists.Current?.Name ?? "list"; },
+            () =>
+            {
+                var cur = _lists.Current?.Name ?? "";
+                return S.Lists.Scan.FirstOrDefault(r => r.List.Equals(cur, StringComparison.OrdinalIgnoreCase))?.Root;
+            },
             CommitInput);
         q.Closed += (_, _) => _quick = null;
         _quick = q;
