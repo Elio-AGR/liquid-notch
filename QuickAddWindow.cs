@@ -9,14 +9,20 @@ using LiquidNotch.Services;
 
 namespace LiquidNotch;
 
-// A small input pill at the top of the screen. It is its own window, so it can always take the keyboard focus.
-// Enter = add, Esc = cancel, Tab = next list, clicking somewhere else = cancel.
+// A small input pill at the top of the screen. It is its own window so it can take keyboard focus normally.
+// If Windows refuses to focus it within 500 ms, it falls back to KeyCapture so typing still works.
+// Enter = add, Esc = cancel, Tab = next list, clicking outside = cancel.
 public sealed class QuickAddWindow : Window
 {
+    static readonly bool AllowKeyCapture = true;      // false = disable low-level keyboard hook fallback
+
     readonly TextBox _box;
     readonly TextBlock _hint, _target;
     readonly Func<string> _listName, _nextList;
     readonly Action<string> _submit;
+    KeyCapture? _cap;
+    DispatcherTimer? _idle;
+    DispatcherTimer? _focusCheck;
     bool _done;
     int _checks;
 
@@ -84,7 +90,9 @@ public sealed class QuickAddWindow : Window
         _box.TextChanged += (_, _) =>
             _hint.Visibility = _box.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
         PreviewKeyDown += OnKey;
-        Deactivated += (_, _) => Finish(false);
+        MouseLeftButtonDown += (_, _) => { _box.Focus(); Keyboard.Focus(_box); };
+        Deactivated += (_, _) => { if (_cap is null) Finish(false); };
+        Closed += (_, _) => StopCapture();
         Loaded += OnLoaded;
     }
 
@@ -95,6 +103,7 @@ public sealed class QuickAddWindow : Window
         _target.Text = $"{name}  ·  Tab";
     }
 
+    // Normal typing path when the TextBox has keyboard focus
     void OnKey(object s, KeyEventArgs e)
     {
         if (e.Key == Key.Enter) { Finish(true); e.Handled = true; }
@@ -106,7 +115,9 @@ public sealed class QuickAddWindow : Window
     {
         if (_done) return;
         _done = true;
+        _focusCheck?.Stop();
         string text = _box.Text;
+        StopCapture();
         Close();
         if (commit && !string.IsNullOrWhiteSpace(text)) _submit(text);
     }
@@ -116,21 +127,30 @@ public sealed class QuickAddWindow : Window
         BeginAnimation(OpacityProperty, new DoubleAnimation(1, TimeSpan.FromMilliseconds(140)));
         TakeFocus();
 
-        // if Windows refuses to give us the focus: try again, then give up (and say so in settings.log)
-        var t = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
-        t.Tick += (_, _) =>
+        if (_box.IsKeyboardFocused)
         {
-            if (_done || IsActive) { t.Stop(); return; }
-            if (++_checks >= 4)
+            SettingsStore.Note("quick add: normal keyboard focus");
+            return;
+        }
+
+        // Retry focus once after 250 ms; if still unfocused at 500 ms, switch to key capture fallback
+        _focusCheck = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
+        _focusCheck.Tick += (_, _) =>
+        {
+            if (_done) { _focusCheck.Stop(); return; }
+            if (_box.IsKeyboardFocused)
             {
-                t.Stop();
-                SettingsStore.Note("quick add: the input window could not take the keyboard focus");
-                Finish(false);
+                _focusCheck.Stop();
+                SettingsStore.Note("quick add: normal keyboard focus");
                 return;
             }
-            TakeFocus();
+            if (++_checks == 1) { TakeFocus(); return; }
+
+            _focusCheck.Stop();
+            if (AllowKeyCapture) StartCapture();
+            else { SettingsStore.Note("quick add: no keyboard focus"); Finish(false); }
         };
-        t.Start();
+        _focusCheck.Start();
     }
 
     void TakeFocus()
@@ -142,4 +162,74 @@ public sealed class QuickAddWindow : Window
     }
 
     public void FocusInput() => TakeFocus();
+
+    // Fallback: low-level keyboard hook when Windows does not grant focus
+    void StartCapture()
+    {
+        var cap = new KeyCapture();
+        cap.Key += OnCapturedKey;
+        cap.Click += OnCapturedClick;
+        if (!cap.Start())
+        {
+            SettingsStore.Note("quick add: could not start key capture");
+            cap.Dispose();
+            Finish(false);
+            return;
+        }
+
+        _cap = cap;
+        SettingsStore.Note("quick add: typing through key capture (window did not get keyboard focus)");
+        ((Border)Content).BorderBrush = Brush(0xCC, 255, 255, 255);    // Brighter outline = listening
+
+        _idle = new DispatcherTimer { Interval = TimeSpan.FromSeconds(20) };
+        _idle.Tick += (_, _) => Finish(false);
+        _idle.Start();
+    }
+
+    void StopCapture()
+    {
+        _idle?.Stop();
+        _idle = null;
+        _cap?.Dispose();
+        _cap = null;
+    }
+
+    void OnCapturedKey(uint vk, string? text, bool ctrl)
+    {
+        // Defer UI updates and window close out of the low-level hook callback
+        Dispatcher.BeginInvoke(() =>
+        {
+            if (_done) return;
+            _idle?.Stop();
+            _idle?.Start();                         // Any key resets the 20 s idle timeout
+
+            switch (vk)
+            {
+                case 0x0D: Finish(true); return;                                        // Enter
+                case 0x1B: Finish(false); return;                                       // Esc
+                case 0x09: _nextList(); RefreshLabels(); return;                        // Tab
+                case 0x08:                                                              // Backspace
+                    if (_box.Text.Length > 0) _box.Text = _box.Text[..^1];
+                    return;
+            }
+
+            if (ctrl && vk == 0x56)                                                     // Ctrl+V
+            {
+                try { _box.Text += (Clipboard.GetText() ?? "").Replace("\r", "").Replace("\n", " "); } catch { }
+                return;
+            }
+            if (text is not null && !ctrl) _box.Text += text;
+        });
+    }
+
+    void OnCapturedClick(int x, int y)
+    {
+        Dispatcher.BeginInvoke(() =>
+        {
+            if (_done) return;
+            var tl = PointToScreen(new Point(0, 0));
+            var br = PointToScreen(new Point(ActualWidth, ActualHeight));
+            if (x < tl.X || x > br.X || y < tl.Y || y > br.Y) Finish(false);
+        });
+    }
 }
